@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Космическая проверка: Верно или Неверно | Трудолюбие космонавтов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* легкий эффект "интерфейса", но текст можно копировать */
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 20% 30%, #0a0f2a, #03050b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Orbitron', 'Poppins', 'Arial', sans-serif;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Анимированные звезды (чистый CSS) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 15% 30%, #fff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 75% 60%, #ffe9a0, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 25% 85%, #a0e0ff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 92% 12%, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 5% 50%, #ffd966, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 48% 94%, #b3e4ff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 68% 22%, #f8f3c2, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 88% 78%, #c2e0ff, rgba(0,0,0,0));
+            background-repeat: no-repeat;
+            background-size: 200px 200px, 300px 300px, 150px 150px, 180px 180px, 220px 220px, 280px 280px, 140px 140px, 210px 210px;
+            opacity: 0.7;
+            pointer-events: none;
+            animation: starTwinkle 4s infinite alternate;
+        }
+
+        @keyframes starTwinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* мерцающие дополнительные звезды с помощью псевдо-элемента after */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(1px 1px at 35% 45%, #fff, transparent 1px),
+                        radial-gradient(1px 1px at 54% 72%, #ffe6b3, transparent 1px),
+                        radial-gradient(2px 2px at 11% 91%, #aaf0ff, transparent 2px),
+                        radial-gradient(1px 1px at 44% 18%, #fff, transparent 1px),
+                        radial-gradient(2px 2px at 77% 33%, #ffecb3, transparent 2px);
+            background-repeat: repeat;
+            background-size: 180px 180px;
+            opacity: 0.5;
+            pointer-events: none;
+            animation: slowDrift 60s linear infinite;
+        }
+
+        @keyframes slowDrift {
+            0% { background-position: 0 0; }
+            100% { background-position: 300px 200px; }
+        }
+
+        /* главный игровой контейнер — стекло шлема */
+        .game-container {
+            background: rgba(10, 20, 40, 0.55);
+            backdrop-filter: blur(10px);
+            border-radius: 56px;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0, 255, 255, 0.3);
+            width: 100%;
+            max-width: 760px;
+            padding: 25px 30px 40px;
+            transition: all 0.3s ease;
+            margin: 20px;
+        }
+
+        /* заголовок с неоновым свечением */
+        .game-header {
+            text-align: center;
+            margin-bottom: 28px;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+            padding-bottom: 16px;
+        }
+
+        .game-header h1 {
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #c0f0ff, #6ae2ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px #00ccff80;
+            font-weight: 700;
+        }
+
+        .game-header p {
+            color: #bbf0ff;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* карточка вопроса */
+        .question-card {
+            background: rgba(5, 15, 30, 0.7);
+            backdrop-filter: blur(5px);
+            border-radius: 40px;
+            padding: 28px 20px;
+            margin: 20px 0 30px;
+            border: 1px solid rgba(80, 200, 255, 0.5);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: #f0fcff;
+            line-height: 1.4;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            word-break: break-word;
+        }
+
+        .counter-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            color: #9bc8ff;
+            font-weight: 500;
+            background: rgba(0,0,0,0.4);
+            padding: 8px 16px;
+            border-radius: 60px;
+        }
+
+        /* блок кнопок */
+        .buttons-panel {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 14px 28px;
+            min-width: 170px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+            letter-spacing: 1.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-verdad {
+            background: linear-gradient(135deg, #00b86b, #008a4e);
+            box-shadow: 0 0 12px #00ffa2a0;
+            color: white;
+            border: 1px solid #a0ffcf;
+        }
+
+        .btn-verdad:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px #2effb0;
+            background: linear-gradient(135deg, #0dd47a, #009955);
+        }
+
+        .btn-falso {
+            background: linear-gradient(135deg, #e33f3f, #a81c1c);
+            box-shadow: 0 0 12px #ff5e5e80;
+            color: white;
+            border: 1px solid #ffb0b0;
+        }
+
+        .btn-falso:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 22px #ff7b7b;
+            background: linear-gradient(135deg, #ff5a5a, #bf2828);
+        }
+
+        /* финальный экран */
+        .final-screen {
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        .final-title {
+            font-size: 2rem;
+            color: #e5ffbc;
+            text-shadow: 0 0 10px #7effb3;
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+        }
+
+        .final-stats {
+            background: rgba(0, 10, 25, 0.7);
+            border-radius: 48px;
+            padding: 25px;
+            margin: 20px 0;
+            backdrop-filter: blur(5px);
+            border: 1px solid cyan;
+        }
+
+        .score-text {
+            font-size: 1.9rem;
+            font-weight: bold;
+            color: #bdf2ff;
+            margin: 12px 0;
+        }
+
+        .grade-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, gold, #ffc107);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 15px 0;
+        }
+
+        .restart-btn {
+            background: radial-gradient(circle at 30% 10%, #2a6f8f, #0a2f44);
+            border: none;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 14px 36px;
+            border-radius: 48px;
+            color: #eef5ff;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s;
+            box-shadow: 0 0 8px #6ec8ff;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.02);
+            background: radial-gradient(circle at 30% 20%, #3c8eb0, #0f3f5e);
+            box-shadow: 0 0 18px #00c3ff;
+        }
+
+        /* адаптивность */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 18px 16px 30px;
+            }
+            .question-text {
+                font-size: 1.3rem;
+            }
+            .action-btn {
+                min-width: 130px;
+                font-size: 1.2rem;
+                padding: 10px 18px;
+            }
+            .buttons-panel {
+                gap: 15px;
+            }
+            .final-title {
+                font-size: 1.5rem;
+            }
+            .score-text {
+                font-size: 1.4rem;
+            }
+            .grade-text {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* скрытые классы */
+        .hidden {
+            display: none;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.7rem;
+            color: #5c8caa;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="gameRoot">
+    <div class="game-header">
+        <h1>🚀 КОСМИЧЕСКАЯ ПРОВЕРКА</h1>
+        <p>Верно / Неверно • Трудолюбие космонавтов</p>
+    </div>
+
+    <!-- Игровой блок (вопросы) -->
+    <div id="quizArea">
+        <div class="counter-info">
+            <span>🛸 Вопрос <span id="currentQNumber">1</span> / <span id="totalQuestionsSpan">6</span></span>
+            <span>⭐ Правильно: <span id="rightCountSpan">0</span></span>
+        </div>
+        <div class="question-card">
+            <div class="question-text" id="questionText">
+                Загрузка...
+            </div>
+        </div>
+        <div class="buttons-panel">
+            <button class="action-btn btn-verdad" id="trueBtn">✅ ВЕРНО</button>
+            <button class="action-btn btn-falso" id="falseBtn">❌ НЕВЕРНО</button>
+        </div>
+        <footer>✦ Центр управления полетами ждёт твой ответ ✦</footer>
+    </div>
+
+    <!-- Финальный экран -->
+    <div id="finalArea" class="final-screen hidden">
+        <div class="final-title">🛰️ МИССИЯ ЗАВЕРШЕНА!</div>
+        <div class="final-stats">
+            <div style="font-size:1.2rem; letter-spacing:1px;">📡 Ваш отчет принят Центром управления полетами!</div>
+            <div class="score-text" id="finalScoreMessage">Правильных ответов: 0 из 6</div>
+            <div class="grade-text" id="finalGradeMessage">Итог: —</div>
+        </div>
+        <button class="restart-btn" id="restartButton">🔄 НАЧАТЬ ЗАНОВО</button>
+    </div>
+</div>
+
+<script>
+    // ----- ДАННЫЕ ИГРЫ (6 утверждений) -----
+    const QUESTIONS_DATA = [
+        {
+            text: "Чтобы стать настоящим космонавтом, достаточно просто много мечтать о звездах.",
+            isCorrect: false   // НЕВЕРНО (ЛОЖЬ)
+        },
+        {
+            text: "Настоящие космонавты каждый день изучают сложные науки.",
+            isCorrect: true    // ВЕРНО (ПРАВДА)
+        },
+        {
+            text: "Покорить космос может даже тот, кто часто ленится и бросает дела на полпути.",
+            isCorrect: false   // ЛОЖЬ
+        },
+        {
+            text: "Космонавт должен уметь работать в команде и нести ответственность за своих товарищей.",
+            isCorrect: true    // ПРАВДА
+        },
+        {
+            text: "Профессиональным космонавтам не нужно тренироваться по много часов, они и так всё умеют.",
+            isCorrect: false   // ЛОЖЬ
+        },
+        {
+            text: "В космическом деле не бывает пустяков, важна абсолютно каждая деталь.",
+            isCorrect: true    // ПРАВДА
+        }
+    ];
+
+    // Состояние игры
+    let currentIndex = 0;          // текущий индекс вопроса (0..5)
+    let userScore = 0;             // количество правильных ответов
+    let gameFinished = false;       // завершена ли игра (финал показан)
+
+    // DOM элементы
+    const quizArea = document.getElementById('quizArea');
+    const finalArea = document.getElementById('finalArea');
+    const questionTextEl = document.getElementById('questionText');
+    const currentQNumberSpan = document.getElementById('currentQNumber');
+    const totalQuestionsSpan = document.getElementById('totalQuestionsSpan');
+    const rightCountSpan = document.getElementById('rightCountSpan');
+    const trueBtn = document.getElementById('trueBtn');
+    const falseBtn = document.getElementById('falseBtn');
+    const restartButton = document.getElementById('restartButton');
+    const finalScoreMessage = document.getElementById('finalScoreMessage');
+    const finalGradeMessage = document.getElementById('finalGradeMessage');
+
+    // Общее количество вопросов
+    const TOTAL_QS = QUESTIONS_DATA.length;   // = 6
+
+    // Функция обновления UI (счётчик, текст вопроса)
+    function updateQuestionUI() {
+        if (gameFinished) return;
+        // обновляем текст вопроса
+        const currentQ = QUESTIONS_DATA[currentIndex];
+        questionTextEl.innerText = currentQ.text;
+        // обновляем номер вопроса (человеческий: 1..6)
+        currentQNumberSpan.innerText = currentIndex + 1;
+        totalQuestionsSpan.innerText = TOTAL_QS;
+        rightCountSpan.innerText = userScore;
+    }
+
+    // Функция, которая вызывается после ответа (переход к следующему вопросу или финал)
+    function handleAnswer(userChoiceIsTrue) {
+        if (gameFinished) return; // если игра уже закончена, не обрабатываем клики
+
+        // получаем правильность текущего утверждения
+        const currentQuestion = QUESTIONS_DATA[currentIndex];
+        const isAnswerCorrect = (userChoiceIsTrue === currentQuestion.isCorrect);
+        
+        // если ответ верный, увеличиваем счёт
+        if (isAnswerCorrect) {
+            userScore++;
+            rightCountSpan.innerText = userScore;
+        }
+        
+        // переходим к следующему вопросу
+        currentIndex++;
+        
+        // проверяем, не закончились ли вопросы
+        if (currentIndex < TOTAL_QS) {
+            // обновляем интерфейс для следующего вопроса
+            updateQuestionUI();
+        } else {
+            // игра окончена, показываем финальный экран с оценкой
+            finishGame();
+        }
+    }
+
+    // Финальная логика: вычисляем итоговый балл по шкале, показываем финал
+    function finishGame() {
+        gameFinished = true;
+        
+        // Скрываем область с вопросами, показываем финал
+        quizArea.classList.add('hidden');
+        finalArea.classList.remove('hidden');
+        
+        // Формируем сообщение "Правильных ответов X из 6"
+        const correctOutOf = `${userScore} из ${TOTAL_QS}`;
+        finalScoreMessage.innerText = `Правильных ответов: ${correctOutOf}`;
+        
+        // Расчет балла и вердикт
+        let gradeText = "";
+        let scoreValue = 0;   // 1,2,3 балла
+        
+        if (userScore >= 1 && userScore <= 2) {
+            scoreValue = 1;
+            gradeText = "⭐ Итог: 1 балл (Попробуйте еще раз!)";
+        } 
+        else if (userScore >= 3 && userScore <= 4) {
+            scoreValue = 2;
+            gradeText = "⭐⭐ Итог: 2 балла (Хорошая работа!)";
+        } 
+        else if (userScore >= 5 && userScore <= 6) {
+            scoreValue = 3;
+            gradeText = "⭐⭐⭐ Итог: 3 балла (Вы настоящий профессионал!)";
+        } 
+        else {
+            // если вдруг 0 правильных — редкий случай, но обработаем
+            if (userScore === 0) {
+                gradeText = "⭐ Итог: 1 балл (Попробуйте еще раз!)";
+            } else {
+                gradeText = `⭐ Итог: ${Math.ceil(userScore/2)} балла (Ты на пути к звёздам!)`;
+            }
+        }
+        
+        finalGradeMessage.innerText = gradeText;
+    }
+    
+    // Перезапуск игры: сброс всех параметров, скрыть финал, показать викторину
+    function restartGame() {
+        // сброс глобальных переменных
+        currentIndex = 0;
+        userScore = 0;
+        gameFinished = false;
+        
+        // переключаем видимость блоков
+        finalArea.classList.add('hidden');
+        quizArea.classList.remove('hidden');
+        
+        // обновляем интерфейс (счётчики, вопрос)
+        rightCountSpan.innerText = userScore;
+        updateQuestionUI();
+    }
+    
+    // Обработчики кликов по кнопкам: определяем выбор пользователя
+    // Для кнопки "ВЕРНО" – пользователь считает утверждение ПРАВДИВЫМ (true)
+    // Для кнопки "НЕВЕРНО" – пользователь считает утверждение ЛОЖНЫМ (false)
+    function onTrueClick() {
+        if (gameFinished) return;
+        // user выбрал "ВЕРНО" -> значит его мнение: утверждение истинно (true)
+        handleAnswer(true);
+    }
+    
+    function onFalseClick() {
+        if (gameFinished) return;
+        // user выбрал "НЕВЕРНО" -> значит его мнение: утверждение ложно (false)
+        handleAnswer(false);
+    }
+    
+    // Инициализация: установка обработчиков, стартовый UI
+    function initGame() {
+        // Задаём общее кол-во вопросов в интерфейсе
+        totalQuestionsSpan.innerText = TOTAL_QS;
+        rightCountSpan.innerText = 0;
+        currentIndex = 0;
+        userScore = 0;
+        gameFinished = false;
+        updateQuestionUI();
+        
+        // Привязываем события
+        trueBtn.addEventListener('click', onTrueClick);
+        falseBtn.addEventListener('click', onFalseClick);
+        restartButton.addEventListener('click', () => {
+            restartGame();
+        });
+    }
+    
+    // Запускаем игру после полной загрузки DOM
+    initGame();
+    
+    // Дополнительная защита: если кто-то кликнет на кнопки во время финала — ничего не сломается
+    // Также добавим поддержку клавиатуры (для удобства) : цифра 1 - ВЕРНО, 2 - НЕВЕРНО (но это опционально, не мешает)
+    document.addEventListener('keydown', (e) => {
+        if (gameFinished) return;
+        // Код клавиши: "1" или "2" (без модификаторов)
+        if (e.key === '1') {
+            e.preventDefault();
+            onTrueClick();
+        } else if (e.key === '2') {
+            e.preventDefault();
+            onFalseClick();
+        } else if (e.key === 'ArrowLeft') {   // альтернативно стрелки для удобства
+            e.preventDefault();
+            onFalseClick();
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            onTrueClick();
+        }
+    });
+</script>
+</body>
+</html>
